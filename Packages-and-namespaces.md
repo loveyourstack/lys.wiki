@@ -1,3 +1,7 @@
+(work in progress)
+
+***
+
 Let's say we work for a car dealership and we need to get car data from the Ford Motors API and store it in the database.
 
 # Database
