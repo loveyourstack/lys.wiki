@@ -59,7 +59,7 @@ const (
 ```
 We also set the default result ordering, which is used when a GET request is made which does not contain specific ordering params.
 
-If there is no view for this table, set viewName = tableName.
+If there is no view for this table, set viewName to the same value as tableName.
 
 ## Input struct
 
