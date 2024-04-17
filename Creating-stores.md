@@ -1,6 +1,6 @@
-This page explores the recommended project structure when using the Lys packages. This structure can be seen in the [Northwind example app](https://github.com/loveyourstack/northwind).
+This page discusses the creation of store (data access) packages. Complete examples can be seen in the [Northwind example app](https://github.com/loveyourstack/northwind).
 
-# Starting point: database
+# Starting point: database tables
 
 As a database-first developer, the starting point is having a set of tables which model your business requirements. Let's say we have this:
 
@@ -23,7 +23,7 @@ CREATE TABLE core.product
 
 Create views specific to each table if the table is part of a hierarchy.
 
-In the example above, we might create this view for core.product so that we always get the category name when selecting the product:
+In the example above, we might create a view for core.product so that we always get the category name when selecting the product:
 
 ```sql
 CREATE OR REPLACE VIEW core.v_product AS
@@ -36,16 +36,80 @@ CREATE OR REPLACE VIEW core.v_product AS
   JOIN core.category c_c ON c_p.category_fk = c_c.id;
 ```
 
-# App top level structure
+# Creating the store
 
-* cmd - executables including the API server and the command-line app (CLI)
-* frontend - Javascript apps which access the API
-* internal - code specific to this app
-* pkg - general purpose code
-* sql - SQL code which gets embedded and allows the database to be created by a CLI command
+In internal/stores, create a subfolder per database schema, e.g. "core".
 
-# internal/stores
+In the core folder, create a subfolder for each table, e.g. "corecategory" and "coreproduct".
 
-Create one subfolder per database schema, e.g. "core".
+In the coreproduct folder, create a file "store.go". In daily development, we would copy this file from the store of a table with a similar structure and make changes as needed.
 
-Create one package in each subfolder for each table, e.g. "coreproduct".
+## Consts
+
+We set the const values at the top to use our table and related view:
+
+```go
+const (
+  schemaName     string = "core"
+  tableName      string = "product"
+  viewName       string = "v_product"
+  pkColName      string = "id"
+  defaultOrderBy string = "name"
+)
+```
+We also set the default result ordering, which is used when a GET request is made which does not contain specific ordering params.
+
+If there is no view for this table, set viewName = tableName.
+
+## Input struct
+
+We list the fields needed when creating a new product:
+
+```go
+type Input struct {
+  CategoryFk  int64   `db:"category_fk" json:"category_fk" validate:"required"`
+  Name        string  `db:"name" json:"name,omitempty" validate:"required"`
+}
+```
+Generated columns are excluded.
+
+We set both the "db" and the "json" tags to match the column name. For now, these must be identical, and the init function will check this.
+
+We use the validator package to indicate that both fields listed are required. This will ensure that incoming JSON will be validated on POST and PUT requests.
+
+## Model struct
+
+We list the fields returned when the core.v_product view is selected, excluding the Input fields, which are embedded:
+
+```go
+type Model struct {
+  Id        int64   `db:"id" json:"id"`
+  Category  string  `db:"category" json:"category,omitempty"`
+  Input
+}
+```
+This will generally contain generated columns like "id", and JOINed columns like "category".
+
+## lyspg wrapper functions
+
+Unless there are special requirements, the remainder of the store package is boilerplate. It mainly consists of wrappers for generic lyspg functions, e.g.:
+```go
+func (s Store) Insert(ctx context.Context, input Input) (newItem Model, stmt string, err error) {
+  return lyspg.Insert[Input, Model](ctx, s.Db, schemaName, tableName, viewName, pkColName, gDbTags, input)
+}
+
+func (s Store) Select(ctx context.Context, params lyspg.SelectParams) (items []Model, unpagedCount lyspg.TotalCount, stmt string, err error) {
+  return lyspg.Select[Model](ctx, s.Db, schemaName, tableName, viewName, defaultOrderBy, gDbTags, params)
+}
+```
+
+The full version of the core.product store in Northwind is found [here](https://github.com/loveyourstack/northwind/blob/master/internal/stores/core/coreproduct/store.go).
+
+## Special requirements
+
+You can add more store functions as required. For example, if we need to select a product by name and not id, we can add this:
+```go
+func (s Store) SelectByName(ctx context.Context, fields []string, name string) (item Model, stmt string, err error) {
+  return lyspg.SelectUnique[Model](ctx, s.Db, schemaName, viewName, "name", fields, gDbTags, name)
+}
+```
