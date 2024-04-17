@@ -1,3 +1,4 @@
 LoveYourStack Wiki
 
-GET request URL parameters
+[GET request URL parameters](https://github.com/loveyourstack/lys/wiki/GET-request-URL-parameters)
+
