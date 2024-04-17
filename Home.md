@@ -1,5 +1,7 @@
 # LoveYourStack Wiki
 
+[Introduction and principles](https://github.com/loveyourstack/lys/wiki/Introduction-and-principles)
+
 ## App creation
 
 [Creating stores](https://github.com/loveyourstack/lys/wiki/Creating-stores)
