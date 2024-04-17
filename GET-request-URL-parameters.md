@@ -13,7 +13,7 @@ The following operators are available:
 | Name | Example |
 | ------------- | ------------- |
 | Equals | &name=Fruit |
-| Not equals | &name=-Fruit |
+| Not equals | &name=!Fruit |
 | Starts with | &name=Fr~ |
 | Ends with | &name=~uit |
 | Contains | &name=\~rui~ |
