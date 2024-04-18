@@ -63,7 +63,7 @@ If there is no view for this table, set viewName to the same value as tableName.
 
 ## Input struct
 
-We list the fields needed when creating a new product:
+We list the fields needed when creating or modifying a product:
 
 ```go
 type Input struct {
