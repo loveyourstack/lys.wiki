@@ -22,7 +22,7 @@ The following operators are available:
 | Not empty | &name={!empty} |
 | Null | &name={null} |
 | Not null | &name={!null} |
-| In | &name=Fruit|Veg |
+| In | &name=Fruit\|Veg |
 | Not in | &name=!Fruit\|Veg |
 | Contains any | &name=\~[uit\|eg]~ |
 | Greater than | &price=>10 |
