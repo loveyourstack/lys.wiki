@@ -1,4 +1,4 @@
-This page shows the default URL parameters available when using the lys.Get and lyspg.Select functions to select data from a table or view.
+This page shows the default URL parameters available when using the generic lys.Get and lyspg.Select functions to select data from a table or view.
 
 # Filtering
 
