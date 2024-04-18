@@ -75,8 +75,8 @@ func (srvApp *httpServerApplication) getRouter() http.Handler {
   apiEnv := lys.Env{
     ErrorLog:    srvApp.ErrorLog,
     Validate:    srvApp.Validate,
-    GetOptions:  lys.FillGetOptions(lys.GetOptions{}),   // use defaults
-    PostOptions: lys.FillPostOptions(lys.PostOptions{}), // use defaults
+    GetOptions:  srvApp.GetOptions,
+    PostOptions: srvApp.PostOptions,
   }
 
   r := mux.NewRouter()
