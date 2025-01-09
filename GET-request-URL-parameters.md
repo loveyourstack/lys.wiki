@@ -26,7 +26,9 @@ The following operators are available:
 | Not in | &name=!Fruit\|Veg |
 | Contains any | &name=\~[uit\|eg]~ |
 | Greater than | &price=>10 |
+| Greater than or equals | &price=>eq10 |
 | Less than | &price=<10 |
+| Less than or equals | &price=<eq10 |
 
 # Paging
 
