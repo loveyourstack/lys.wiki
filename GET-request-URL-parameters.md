@@ -51,6 +51,7 @@ This is converted to an ORDER BY clause.
 # Field selection
 
 Return only listed fields as follows: &xfields=id,name
+
 Return all fields except those listed: &xfields=-id,name
 
 If this URL key is omitted, all fields are returned.
